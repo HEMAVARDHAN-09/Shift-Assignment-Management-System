@@ -22,7 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+<<<<<<< HEAD
 # Environment files and secrets
 .env
 .env.*
 !.env.example
+=======
+>>>>>>> a730c137ba5d01afdf0ab221c67fb8f8f809aabb
