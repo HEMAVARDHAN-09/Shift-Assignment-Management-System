@@ -1,0 +1,293 @@
+
+.manager-dashboard-page {
+    min-height: 100vh;
+    background: #f4f7fc;
+    color: #172033;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.manager-dashboard-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 45px 30px;
+}
+
+/* WELCOME SECTION */
+
+.manager-welcome {
+    padding: 35px;
+    border-radius: 15px;
+    background: linear-gradient(120deg, #102653, #2459b8);
+    color: white;
+    margin-bottom: 40px;
+}
+
+.manager-label {
+    color: #9ce9dc;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.manager-welcome h1 {
+    font-size: 36px;
+    margin: 12px 0;
+}
+
+.manager-welcome p:last-child {
+    color: #e0e9ff;
+    line-height: 1.7;
+}
+
+/* SECTION HEADINGS */
+
+.section-heading {
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    color: #173b82;
+    font-size: 25px;
+    margin-bottom: 7px;
+}
+
+.section-heading p {
+    color: #68758a;
+    font-size: 14px;
+}
+
+/* OVERVIEW CARDS */
+
+.manager-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.manager-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: white;
+    border: 1px solid #e2e9f3;
+    border-radius: 13px;
+    padding: 25px;
+    box-shadow: 0 5px 18px rgba(20, 45, 90, 0.05);
+    transition: 0.3s;
+}
+
+.manager-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(20, 45, 90, 0.10);
+}
+
+.stat-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf1ff;
+    border-radius: 12px;
+    font-size: 27px;
+    flex-shrink: 0;
+}
+
+.manager-stat-card p {
+    color: #68758a;
+    font-size: 13px;
+    margin: 0;
+}
+
+.manager-stat-card h2 {
+    color: #1746a2;
+    font-size: 27px;
+    margin: 7px 0;
+}
+
+.manager-stat-card span {
+    color: #8994a6;
+    font-size: 12px;
+}
+
+/* QUICK ACTIONS */
+
+.manager-actions {
+    margin-top: 45px;
+}
+
+.manager-action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.manager-action-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: white;
+    border: 1px solid #e2e9f3;
+    border-radius: 13px;
+    padding: 28px;
+    box-shadow: 0 5px 18px rgba(20, 45, 90, 0.05);
+    transition: 0.3s;
+}
+
+.manager-action-card:hover {
+    transform: translateY(-5px);
+    border-color: #b9cbed;
+    box-shadow: 0 10px 25px rgba(20, 45, 90, 0.10);
+}
+
+.action-icon {
+    font-size: 32px;
+}
+
+.manager-action-card h3 {
+    color: #1746a2;
+    margin: 15px 0 10px;
+    font-size: 20px;
+}
+
+.manager-action-card p {
+    color: #68758a;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.action-link {
+    display: inline-block;
+    color: #118b76;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+}
+
+/* STAFF TABLE */
+
+.manager-staff-section {
+    margin-top: 45px;
+}
+
+.manager-table-wrapper {
+    background: white;
+    border: 1px solid #e2e9f3;
+    border-radius: 12px;
+    overflow-x: auto;
+    box-shadow: 0 5px 18px rgba(20, 45, 90, 0.05);
+}
+
+.manager-staff-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 600px;
+}
+
+.manager-staff-table th {
+    background: #edf3ff;
+    color: #173b82;
+    padding: 17px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.manager-staff-table td {
+    padding: 17px;
+    border-bottom: 1px solid #edf0f5;
+    color: #526078;
+    font-size: 14px;
+}
+
+.manager-staff-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.staff-name {
+    color: #172d55 !important;
+    font-weight: 700;
+}
+
+.staff-role {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #e3f7f2;
+    color: #11836e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* LOADING, ERROR AND EMPTY STATES */
+
+.manager-loading,
+.manager-error,
+.manager-empty {
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.manager-error {
+    color: #c62828;
+    background: #fff0f0;
+}
+
+.manager-empty span {
+    font-size: 35px;
+}
+
+.manager-empty h3 {
+    color: #173b82;
+}
+
+.manager-empty p {
+    color: #68758a;
+}
+
+/* FOOTER */
+
+.manager-footer {
+    background: #102653;
+    color: #dce7fa;
+    text-align: center;
+    padding: 22px;
+    font-size: 13px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+    .manager-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .manager-dashboard-container {
+        padding: 25px 15px;
+    }
+
+    .manager-welcome {
+        padding: 25px 20px;
+    }
+
+    .manager-welcome h1 {
+        font-size: 28px;
+    }
+
+    .manager-stats-grid,
+    .manager-action-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .manager-stat-card {
+        padding: 20px;
+    }
+
+    .section-heading h2 {
+        font-size: 22px;
+    }
+}

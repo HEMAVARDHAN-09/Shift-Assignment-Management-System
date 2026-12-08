@@ -1,0 +1,256 @@
+
+import { useEffect, useState } from "react";
+import API from "../api/axios";
+import ManagerNavbar from "../components/ManagerNavbar";
+
+function AssignmentManagement() {
+    const [staff, setStaff] = useState([]);
+    const [shifts, setShifts] = useState([]);
+    const [assignments, setAssignments] = useState([]);
+
+    const [staffId, setStaffId] = useState("");
+    const [shiftId, setShiftId] = useState("");
+
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+
+    // Fetch staff, shifts and assignments
+    const fetchData = async () => {
+        try {
+            const [
+                staffResponse,
+                shiftResponse,
+                assignmentResponse
+            ] = await Promise.all([
+                API.get("/users/staff"),
+                API.get("/shifts"),
+                API.get("/assignments/all")
+            ]);
+
+            setStaff(staffResponse.data.staff || []);
+
+            setShifts(
+                shiftResponse.data.shifts ||
+                shiftResponse.data ||
+                []
+            );
+
+            setAssignments(
+                assignmentResponse.data.assignments || []
+            );
+
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to load assignment details."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
+
+    // Assign shift to staff
+    const handleAssign = async (e) => {
+        e.preventDefault();
+
+        setError("");
+        setSuccess("");
+
+        if (!staffId || !shiftId) {
+            setError("Please select both staff and shift.");
+            return;
+        }
+
+        try {
+            const response = await API.post(
+                "/assignments/assign",
+                {
+                    staffId,
+                    shiftId
+                }
+            );
+
+            setSuccess(
+                response.data.message ||
+                "Shift assigned successfully!"
+            );
+
+            setStaffId("");
+            setShiftId("");
+
+            await fetchData();
+
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Failed to assign shift."
+            );
+        }
+    };
+
+    // Format date and time
+    const formatDate = (date) =>
+        new Date(date).toLocaleString("en-IN", {
+            dateStyle: "medium",
+            timeStyle: "short"
+        });
+
+    return (
+        <>
+            {/* Manager Navigation Bar */}
+            <ManagerNavbar />
+
+            <div
+                style={{
+                    maxWidth: "1000px",
+                    margin: "auto",
+                    padding: "30px"
+                }}
+            >
+                <h1>Assignment Management</h1>
+
+                {loading ? (
+                    <p>Loading assignment details...</p>
+                ) : (
+                    <>
+                        <h2>Assign Shift to Staff</h2>
+
+                        <form onSubmit={handleAssign}>
+
+                            {/* Select Staff */}
+                            <div>
+                                <label>
+                                    Select Staff Member
+                                </label>
+
+                                <select
+                                    value={staffId}
+                                    onChange={(e) =>
+                                        setStaffId(e.target.value)
+                                    }
+                                    required
+                                >
+                                    <option value="">
+                                        Choose Staff
+                                    </option>
+
+                                    {staff.map((member) => (
+                                        <option
+                                            key={member._id}
+                                            value={member._id}
+                                        >
+                                            {member.name} ({member.email})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {/* Select Shift */}
+                            <div>
+                                <label>
+                                    Select Shift
+                                </label>
+
+                                <select
+                                    value={shiftId}
+                                    onChange={(e) =>
+                                        setShiftId(e.target.value)
+                                    }
+                                    required
+                                >
+                                    <option value="">
+                                        Choose Shift
+                                    </option>
+
+                                    {shifts.map((shift) => (
+                                        <option
+                                            key={shift._id}
+                                            value={shift._id}
+                                        >
+                                            {shift.title} - {formatDate(shift.startAt)}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <button type="submit">
+                                Assign Shift
+                            </button>
+
+                        </form>
+
+                        {/* Success and Error Messages */}
+                        {error && (
+                            <p style={{ color: "red" }}>
+                                {error}
+                            </p>
+                        )}
+
+                        {success && (
+                            <p style={{ color: "green" }}>
+                                {success}
+                            </p>
+                        )}
+
+                        <hr />
+
+                        {/* All Assignments */}
+                        <h2>All Staff Assignments</h2>
+
+                        {assignments.length === 0 && (
+                            <p>No assignments available.</p>
+                        )}
+
+                        {assignments.map((assignment) => (
+                            <div
+                                key={assignment._id}
+                                style={{
+                                    border: "1px solid #ccc",
+                                    borderRadius: "10px",
+                                    padding: "15px",
+                                    marginBottom: "15px"
+                                }}
+                            >
+                                <h3>
+                                    {assignment.shift?.title || "Shift"}
+                                </h3>
+
+                                <p>
+                                    <strong>Staff:</strong>{" "}
+                                    {assignment.staff?.name || "Unknown"}
+                                </p>
+
+                                <p>
+                                    <strong>Email:</strong>{" "}
+                                    {assignment.staff?.email || "Unknown"}
+                                </p>
+
+                                <p>
+                                    <strong>Start:</strong>{" "}
+                                    {formatDate(assignment.startAt)}
+                                </p>
+
+                                <p>
+                                    <strong>End:</strong>{" "}
+                                    {formatDate(assignment.endAt)}
+                                </p>
+
+                                <p>
+                                    <strong>Status:</strong>{" "}
+                                    {assignment.status}
+                                </p>
+                            </div>
+                        ))}
+                    </>
+                )}
+            </div>
+        </>
+    );
+}
+
+export default AssignmentManagement;
