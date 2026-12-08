@@ -180,7 +180,3 @@ Deployment environment variables must be configured securely through the hosting
 **Nossam Hemavardhan Reddy**
 
 GitHub: https://github.com/HEMAVARDHAN-09
-
-## License
-
-This project is developed for educational and academic purposes.
