@@ -1,186 +1,147 @@
-# SHIFT FLOW – Shift Assignment Management System
+# SHIFT FLOW – Frontend
 
-A full-stack MERN application designed to simplify employee shift scheduling and assignment management with role-based access control and automatic shift conflict prevention.
+A React-based frontend for the **Shift Assignment Management System**, designed to help staff view their assigned shifts and managers manage shift scheduling and assignments.
 
-## Project Overview
+## 1. Overview
 
-SHIFT FLOW allows managers to create and manage shifts, assign shifts to staff members, and monitor assignments. Staff members can securely log in and view their assigned shifts.
+SHIFT FLOW provides a user-friendly interface for managing employee work shifts. It communicates with the backend REST API to authenticate users, retrieve shift information, and manage assignments.
 
-The application prevents overlapping shift assignments for the same staff member.
+## 2. Technology Stack
 
-## Features
+- **React.js** – Frontend library
+- **Vite** – Development and build tool
+- **JavaScript** – Application programming
+- **React Router DOM** – Client-side routing
+- **Axios** – API communication
+- **CSS** – Styling and layout
 
-### Staff
-- Staff registration and login
-- Secure JWT authentication
-- View personal assigned shifts
-- View shift details and assignment status
+## 3. Features
 
-### Manager
-- Manager login
-- Create and manage shifts
-- View registered staff members
-- Assign shifts to staff
-- View all shift assignments
-- Prevent overlapping shift assignments
+### Authentication
+- User registration and login.
+- JWT-based authentication.
+- Role-based access for STAFF and MANAGER.
+- Protected frontend routes.
 
-### Security
-- Password hashing using bcrypt
-- JWT-based authentication
-- Role-based authorization
-- Protected backend API routes
-- MongoDB database integration
+### Staff Dashboard
+- View assigned shifts.
+- Access personal shift information.
 
-## Technology Stack
+### Manager Dashboard
+- View staff members.
+- Create and manage shifts.
+- Assign shifts to staff members.
+- View shift assignments.
 
-| Layer | Technologies |
-|---|---|
-| Frontend | React.js, Vite, JavaScript, CSS |
-| Backend | Node.js, Express.js |
-| Database | MongoDB Atlas, Mongoose |
-| Authentication | JWT, bcrypt |
-| API Communication | Axios |
-| Version Control | Git, GitHub |
-
-## Project Structure
+## 4. Project Structure
 
 ```text
-Shift-Assignment-Management-System/
+frontend/
 │
-├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── scripts/
-│   ├── server.js
-│   └── package.json
+├── public/
+├── src/
+│   ├── api/
+│   │   └── axios.js
+│   │
+│   ├── components/
+│   ├── context/
+│   │   └── AuthContext.jsx
+│   │
+│   ├── pages/
+│   │   ├── Login.jsx
+│   │   ├── Register.jsx
+│   │   ├── StaffDashboard.jsx
+│   │   ├── ManagerDashboard.jsx
+│   │   ├── ShiftManagement.jsx
+│   │   └── AssignmentManagement.jsx
+│   │
+│   ├── App.jsx
+│   └── main.jsx
 │
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── api/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   ├── context/
-│   │   └── pages/
-│   └── package.json
-│
-└── README.md
+├── .env
+├── .gitignore
+├── index.html
+├── package.json
+└── vite.config.js
 ```
 
-## Installation and Setup
+## 5. Installation and Setup
 
-### 1. Clone the Repository
+### Prerequisites
+- Node.js
+- npm
+- Backend API running or deployed
 
-```bash
-git clone https://github.com/HEMAVARDHAN-09/Shift-Assignment-Management-System.git
-cd Shift-Assignment-Management-System
-```
-
-### 2. Backend Setup
-
-```bash
-cd backend
-npm install
-```
-
-Create a `.env` file inside the backend folder:
-
-```env
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_private_jwt_secret
-PORT=5000
-```
-
-Start the backend:
-
-```bash
-npm run dev
-```
-
-The backend runs locally at:
-
-`http://localhost:5000`
-
-### 3. Frontend Setup
-
-Open another terminal:
+### Step 1: Navigate to the frontend directory
 
 ```bash
 cd frontend
+```
+
+### Step 2: Install dependencies
+
+```bash
 npm install
 ```
 
-Create a `.env` file inside the frontend folder:
+### Step 3: Configure environment variables
+
+Create a `.env` file inside the frontend directory:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Start the frontend:
+For production, the deployed backend API URL is:
+
+```env
+VITE_API_URL=https://shift-assignment-management-system-55qo.onrender.com/api
+```
+
+### Step 4: Start the development server
 
 ```bash
 npm run dev
 ```
 
-The frontend runs locally at:
+Open the local URL displayed in the terminal, usually:
 
-`http://localhost:5173`
+```text
+http://localhost:5173
+```
 
-## API Endpoints
+## 6. Available Scripts
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register staff |
-| POST | `/api/auth/login` | User login |
-| GET | `/api/users/staff` | Get staff members |
-| POST | `/api/shifts` | Create a shift |
-| GET | `/api/shifts` | Get shifts |
-| POST | `/api/assignments/assign` | Assign a shift |
-| GET | `/api/assignments/my` | Get personal assignments |
-| GET | `/api/assignments/all` | Get all assignments |
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run build` | Build production files |
+| `npm run preview` | Preview production build |
 
-Protected endpoints require a valid JWT token and the appropriate user role.
+## 7. Backend Integration
 
-## Shift Conflict Prevention
+The frontend communicates with the backend using Axios.
 
-The system checks whether a staff member already has an active assignment during the requested time interval.
+- API requests are sent to the configured backend URL.
+- JWT tokens are stored in local storage.
+- Authentication tokens are attached to API requests.
+- Backend responses are used to display staff, shifts, and assignments.
 
-Overlapping assignments are rejected with an HTTP `409 Conflict` response.
+## 8. Live Deployment
 
-## Database
+**Frontend Application:**  
+https://shift-flow-app-sepia.vercel.app/
 
-MongoDB Atlas stores:
-- User information
-- Shift information
-- Staff assignments
+**Backend API:**  
+https://shift-assignment-management-system-55qo.onrender.com
 
-Passwords are stored as bcrypt hashes.
+The frontend is deployed using Vercel.
 
-## Deployment
+## 9. Related Repository
 
-- Frontend: Vercel
-- Backend: Render
-- Database: MongoDB Atlas
+**GitHub Repository:**  
+https://github.com/HEMAVARDHAN-09/Shift-Assignment-Management-System
 
-Deployment environment variables must be configured securely through the hosting platforms.
+---
 
-## Future Enhancements
-
-- Email notifications for new shift assignments
-- Shift cancellation and reassignment
-- Calendar-based shift visualization
-- Advanced reporting and analytics
-- Improved mobile responsiveness
-
-## Author
-
-**Nossam Hemavardhan Reddy**
-
-GitHub: https://github.com/HEMAVARDHAN-09
-
-## License
-
-This project is developed for educational and academic purposes.
+**SHIFT FLOW – Learn. Manage. Schedule.**
