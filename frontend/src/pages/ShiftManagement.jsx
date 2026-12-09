@@ -8,6 +8,7 @@ function ShiftManagement() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const [editingId, setEditingId] = useState(null);
 
     const [form, setForm] = useState({
         title: "",
@@ -20,17 +21,9 @@ function ShiftManagement() {
     const fetchShifts = async () => {
         try {
             const response = await API.get("/shifts");
-
-            setShifts(
-                response.data.shifts ||
-                response.data ||
-                []
-            );
+            setShifts(response.data.shifts || response.data || []);
         } catch (err) {
-            setError(
-                err.response?.data?.message ||
-                "Unable to load shifts."
-            );
+            setError(err.response?.data?.message || "Unable to load shifts.");
         } finally {
             setLoading(false);
         }
@@ -48,7 +41,27 @@ function ShiftManagement() {
         });
     };
 
-    // Create new shift
+    // Reset form
+    const resetForm = () => {
+        setForm({
+            title: "",
+            description: "",
+            startAt: "",
+            endAt: ""
+        });
+        setEditingId(null);
+    };
+
+    // Convert date to datetime-local format
+    const formatDateForInput = (date) => {
+        const value = new Date(date);
+        const localDate = new Date(
+            value.getTime() - value.getTimezoneOffset() * 60000
+        );
+        return localDate.toISOString().slice(0, 16);
+    };
+
+    // Create or update shift
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -60,36 +73,90 @@ function ShiftManagement() {
             return;
         }
 
+        const shiftData = {
+            title: form.title,
+            description: form.description,
+            startAt: new Date(form.startAt).toISOString(),
+            endAt: new Date(form.endAt).toISOString()
+        };
+
         try {
-            await API.post("/shifts", {
-                title: form.title,
-                description: form.description,
-                startAt: new Date(form.startAt).toISOString(),
-                endAt: new Date(form.endAt).toISOString()
-            });
+            if (editingId) {
+                await API.put(`/shifts/${editingId}`, shiftData);
+                setSuccess("Shift updated successfully!");
+            } else {
+                await API.post("/shifts", shiftData);
+                setSuccess("Shift created successfully!");
+            }
 
-            setSuccess("Shift created successfully!");
+            resetForm();
+            await fetchShifts();
 
-            setForm({
-                title: "",
-                description: "",
-                startAt: "",
-                endAt: ""
-            });
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to save shift."
+            );
+        }
+    };
+
+    // Start editing
+    const handleEdit = (shift) => {
+        setError("");
+        setSuccess("");
+        setEditingId(shift._id);
+
+        setForm({
+            title: shift.title,
+            description: shift.description || "",
+            startAt: formatDateForInput(shift.startAt),
+            endAt: formatDateForInput(shift.endAt)
+        });
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    // Delete shift
+    const handleDelete = async (shiftId) => {
+        console.log("Delete button clicked:", shiftId);
+
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this shift?"
+        );
+
+        console.log("Confirmation result:", confirmed);
+
+        if (!confirmed) {
+            console.log("Shift deletion cancelled.");
+            return;
+        }
+
+        setError("");
+        setSuccess("");
+
+        try {
+            const response = await API.delete(`/shifts/${shiftId}`);
+
+            setSuccess(
+                response.data.message || "Shift deleted successfully!"
+            );
+
+            if (editingId === shiftId) {
+                resetForm();
+            }
 
             await fetchShifts();
 
         } catch (err) {
             setError(
                 err.response?.data?.message ||
-                "Failed to create shift."
+                "Failed to delete shift."
             );
         }
     };
 
     return (
         <>
-            {/* Manager Navigation Bar */}
             <ManagerNavbar />
 
             <div
@@ -101,10 +168,11 @@ function ShiftManagement() {
             >
                 <h1>Shift Management</h1>
 
-                <h2>Create New Shift</h2>
+                <h2>
+                    {editingId ? "Edit Shift" : "Create New Shift"}
+                </h2>
 
                 <form onSubmit={handleSubmit}>
-
                     <div>
                         <label>Shift Title</label>
                         <input
@@ -150,37 +218,38 @@ function ShiftManagement() {
                     </div>
 
                     <button type="submit">
-                        Create Shift
+                        {editingId ? "Update Shift" : "Create Shift"}
                     </button>
 
+                    {editingId && (
+                        <button
+                            type="button"
+                            onClick={resetForm}
+                            style={{ marginLeft: "10px" }}
+                        >
+                            Cancel Edit
+                        </button>
+                    )}
                 </form>
 
-                {/* Error and Success Messages */}
                 {error && (
-                    <p style={{ color: "red" }}>
-                        {error}
-                    </p>
+                    <p style={{ color: "red" }}>{error}</p>
                 )}
 
                 {success && (
-                    <p style={{ color: "green" }}>
-                        {success}
-                    </p>
+                    <p style={{ color: "green" }}>{success}</p>
                 )}
 
                 <hr />
 
                 <h2>All Available Shifts</h2>
 
-                {loading && (
-                    <p>Loading shifts...</p>
-                )}
+                {loading && <p>Loading shifts...</p>}
 
                 {!loading && shifts.length === 0 && (
                     <p>No shifts available.</p>
                 )}
 
-                {/* Display Shifts */}
                 {!loading && shifts.map((shift) => (
                     <div
                         key={shift._id}
@@ -199,20 +268,30 @@ function ShiftManagement() {
 
                         <p>
                             <strong>Start:</strong>{" "}
-                            {new Date(
-                                shift.startAt
-                            ).toLocaleString("en-IN")}
+                            {new Date(shift.startAt).toLocaleString("en-IN")}
                         </p>
 
                         <p>
                             <strong>End:</strong>{" "}
-                            {new Date(
-                                shift.endAt
-                            ).toLocaleString("en-IN")}
+                            {new Date(shift.endAt).toLocaleString("en-IN")}
                         </p>
+
+                        <button
+                            type="button"
+                            onClick={() => handleEdit(shift)}
+                        >
+                            Edit
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => handleDelete(shift._id)}
+                            style={{ marginLeft: "10px" }}
+                        >
+                            Delete
+                        </button>
                     </div>
                 ))}
-
             </div>
         </>
     );
