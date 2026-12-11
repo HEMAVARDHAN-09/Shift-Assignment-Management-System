@@ -29,6 +29,18 @@ const shiftSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
             required: true
+        },
+
+        branch: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Branch",
+            default: null
+        },
+
+        department: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Department",
+            default: null
         }
     },
     {

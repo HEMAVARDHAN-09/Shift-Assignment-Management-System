@@ -16,11 +16,7 @@ function StaffDashboard() {
         const fetchAssignments = async () => {
             try {
                 const response = await API.get("/assignments/my");
-
-                setAssignments(
-                    response.data.assignments || []
-                );
-
+                setAssignments(response.data.assignments || []);
             } catch (err) {
                 setError(
                     err.response?.data?.message ||
@@ -44,7 +40,6 @@ function StaffDashboard() {
 
     return (
         <>
-            {/* Staff Navigation */}
             <StaffNavbar />
 
             <div
@@ -56,13 +51,10 @@ function StaffDashboard() {
             >
                 <h1>Staff Dashboard</h1>
 
-                <p>
-                    Welcome, {user?.name}!
-                </p>
+                <p>Welcome, {user?.name}!</p>
 
                 <hr />
 
-                {/* Dashboard Overview */}
                 <h2>My Work Overview</h2>
 
                 <div
@@ -87,59 +79,76 @@ function StaffDashboard() {
 
                 <hr />
 
-                {/* Assigned Shifts */}
                 <h2>My Assigned Shifts</h2>
 
-                {loading && (
-                    <p>Loading your shifts...</p>
-                )}
+                {loading && <p>Loading your shifts...</p>}
 
                 {error && (
-                    <p style={{ color: "red" }}>
-                        {error}
-                    </p>
+                    <p style={{ color: "red" }}>{error}</p>
                 )}
 
                 {!loading && !error && assignments.length === 0 && (
-                    <p>
-                        You don't have any assigned shifts yet.
-                    </p>
+                    <p>You don't have any assigned shifts yet.</p>
                 )}
 
-                {!loading && !error && assignments.map((assignment) => (
-                    <div
-                        key={assignment._id}
-                        style={{
-                            border: "1px solid #ccc",
-                            borderRadius: "10px",
-                            padding: "20px",
-                            marginBottom: "15px"
-                        }}
-                    >
-                        <h3>
-                            {assignment.shift?.title || "Shift"}
-                        </h3>
+                {!loading && !error && assignments.map((assignment) => {
+                    const branch =
+                        assignment.branch ||
+                        assignment.shift?.branch;
 
-                        <p>
-                            {assignment.shift?.description || "No description"}
-                        </p>
+                    const department =
+                        assignment.shift?.department;
 
-                        <p>
-                            <strong>Start:</strong>{" "}
-                            {formatDate(assignment.startAt)}
-                        </p>
+                    return (
+                        <div
+                            key={assignment._id}
+                            style={{
+                                border: "1px solid #ccc",
+                                borderRadius: "10px",
+                                padding: "20px",
+                                marginBottom: "15px"
+                            }}
+                        >
+                            <h3>
+                                Shift Title: {assignment.shift?.title || "Shift"}
+                            </h3>
 
-                        <p>
-                            <strong>End:</strong>{" "}
-                            {formatDate(assignment.endAt)}
-                        </p>
+                            <p>
+                                {assignment.shift?.description || "No description"}
+                            </p>
 
-                        <p>
-                            <strong>Status:</strong>{" "}
-                            {assignment.status}
-                        </p>
-                    </div>
-                ))}
+                            <p>
+                                <strong>Branch:</strong>{" "}
+                                {branch?.name || "Not assigned"}
+                            </p>
+
+                            <p>
+                                <strong>Branch City:</strong>{" "}
+                                {branch?.city || "Not available"}
+                            </p>
+
+                            <p>
+                                <strong>Department:</strong>{" "}
+                                {department?.name || "Not assigned"}
+                            </p>
+
+                            <p>
+                                <strong>Start:</strong>{" "}
+                                {formatDate(assignment.startAt)}
+                            </p>
+
+                            <p>
+                                <strong>End:</strong>{" "}
+                                {formatDate(assignment.endAt)}
+                            </p>
+
+                            <p>
+                                <strong>Status:</strong>{" "}
+                                {assignment.status}
+                            </p>
+                        </div>
+                    );
+                })}
             </div>
         </>
     );

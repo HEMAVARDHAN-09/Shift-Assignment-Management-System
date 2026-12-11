@@ -102,7 +102,6 @@ function AssignmentManagement() {
 
     return (
         <>
-            {/* Manager Navigation Bar */}
             <ManagerNavbar />
 
             <div
@@ -124,9 +123,7 @@ function AssignmentManagement() {
 
                             {/* Select Staff */}
                             <div>
-                                <label>
-                                    Select Staff Member
-                                </label>
+                                <label>Select Staff Member</label>
 
                                 <select
                                     value={staffId}
@@ -152,9 +149,7 @@ function AssignmentManagement() {
 
                             {/* Select Shift */}
                             <div>
-                                <label>
-                                    Select Shift
-                                </label>
+                                <label>Select Shift</label>
 
                                 <select
                                     value={shiftId}
@@ -181,7 +176,6 @@ function AssignmentManagement() {
                             <button type="submit">
                                 Assign Shift
                             </button>
-
                         </form>
 
                         {/* Success and Error Messages */}
@@ -202,50 +196,82 @@ function AssignmentManagement() {
                         {/* All Assignments */}
                         <h2>All Staff Assignments</h2>
 
+                        <p>
+                            Total Assignments: {assignments.length}
+                        </p>
+
                         {assignments.length === 0 && (
                             <p>No assignments available.</p>
                         )}
 
-                        {assignments.map((assignment) => (
-                            <div
-                                key={assignment._id}
-                                style={{
-                                    border: "1px solid #ccc",
-                                    borderRadius: "10px",
-                                    padding: "15px",
-                                    marginBottom: "15px"
-                                }}
-                            >
-                                <h3>
-                                    {assignment.shift?.title || "Shift"}
-                                </h3>
+                        {assignments.map((assignment) => {
+                            const branch =
+                                assignment.staff?.branch ||
+                                assignment.branch ||
+                                assignment.shift?.branch;
 
-                                <p>
-                                    <strong>Staff:</strong>{" "}
-                                    {assignment.staff?.name || "Unknown"}
-                                </p>
+                            const department =
+                                assignment.staff?.department ||
+                                assignment.shift?.department;
 
-                                <p>
-                                    <strong>Email:</strong>{" "}
-                                    {assignment.staff?.email || "Unknown"}
-                                </p>
+                            return (
+                                <div
+                                    key={assignment._id}
+                                    style={{
+                                        border: "1px solid #ccc",
+                                        borderRadius: "10px",
+                                        padding: "15px",
+                                        marginBottom: "15px",
+                                        backgroundColor: "#fff"
+                                    }}
+                                >
+                                    <p>
+    <strong>Shift Title:</strong>{" "}
+    {assignment.shift?.title || "Not available"}
+</p>
 
-                                <p>
-                                    <strong>Start:</strong>{" "}
-                                    {formatDate(assignment.startAt)}
-                                </p>
+                                    <p>
+                                        <strong>Staff:</strong>{" "}
+                                        {assignment.staff?.name || "Unknown"}
+                                    </p>
 
-                                <p>
-                                    <strong>End:</strong>{" "}
-                                    {formatDate(assignment.endAt)}
-                                </p>
+                                    <p>
+                                        <strong>Email:</strong>{" "}
+                                        {assignment.staff?.email || "Unknown"}
+                                    </p>
 
-                                <p>
-                                    <strong>Status:</strong>{" "}
-                                    {assignment.status}
-                                </p>
-                            </div>
-                        ))}
+                                    <p>
+                                        <strong>Branch:</strong>{" "}
+                                        {branch?.name || "Not assigned"}
+                                    </p>
+
+                                    <p>
+                                        <strong>Branch City:</strong>{" "}
+                                        {branch?.city || "Not available"}
+                                    </p>
+
+                                    <p>
+                                        <strong>Department:</strong>{" "}
+                                        {department?.name || "Not assigned"}
+                                    </p>
+
+                                    <p>
+                                        <strong>Start:</strong>{" "}
+                                        {formatDate(assignment.startAt)}
+                                    </p>
+
+                                    <p>
+                                        <strong>End:</strong>{" "}
+                                        {formatDate(assignment.endAt)}
+                                    </p>
+
+                                    <p>
+                                        <strong>Status:</strong>{" "}
+                                        {assignment.status}
+                                    </p>
+                                </div>
+                            );
+                        })}
                     </>
                 )}
             </div>

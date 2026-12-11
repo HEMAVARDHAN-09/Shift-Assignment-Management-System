@@ -15,7 +15,7 @@ const assignShift = async (req, res) => {
             });
         }
 
-        // Check whether the staff member exists
+        // Find staff member
         const staff = await User.findOne({
             _id: staffId,
             role: "STAFF"
@@ -28,7 +28,7 @@ const assignShift = async (req, res) => {
             });
         }
 
-        // Check whether the shift exists
+        // Find shift
         const shift = await Shift.findById(shiftId);
 
         if (!shift) {
@@ -38,15 +38,39 @@ const assignShift = async (req, res) => {
             });
         }
 
-        const startAt = shift.startAt;
-        const endAt = shift.endAt;
+        // Validate branch connections
+        if (!staff.branch || !shift.branch) {
+            return res.status(400).json({
+                success: false,
+                message: "Staff member and shift must have a branch assigned."
+            });
+        }
+
+        if (staff.branch.toString() !== shift.branch.toString()) {
+            return res.status(400).json({
+                success: false,
+                message: "Staff member and shift must belong to the same branch."
+            });
+        }
+
+        // Validate department connections
+        if (
+            staff.department &&
+            shift.department &&
+            staff.department.toString() !== shift.department.toString()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Staff member and shift must belong to the same department."
+            });
+        }
 
         // Check for overlapping active assignments
         const overlappingAssignment = await Assignment.findOne({
             staff: staffId,
             status: "ASSIGNED",
-            startAt: { $lt: endAt },
-            endAt: { $gt: startAt }
+            startAt: { $lt: shift.endAt },
+            endAt: { $gt: shift.startAt }
         });
 
         if (overlappingAssignment) {
@@ -56,21 +80,36 @@ const assignShift = async (req, res) => {
             });
         }
 
-        // Create assignment
+        // Create assignment with branch reference
         const assignment = await Assignment.create({
             staff: staffId,
             shift: shiftId,
             assignedBy: req.user._id,
-            startAt,
-            endAt
+            branch: staff.branch,
+            startAt: shift.startAt,
+            endAt: shift.endAt
         });
 
-        const populatedAssignment = await Assignment.findById(
-            assignment._id
-        )
-            .populate("staff", "name email")
-            .populate("shift", "title description startAt endAt")
-            .populate("assignedBy", "name email");
+        // Return populated assignment details
+        const populatedAssignment = await Assignment.findById(assignment._id)
+            .populate({
+                path: "staff",
+                select: "name email branch department",
+                populate: [
+                    { path: "branch", select: "name city branchCode" },
+                    { path: "department", select: "name departmentCode" }
+                ]
+            })
+            .populate({
+                path: "shift",
+                select: "title description startAt endAt branch department",
+                populate: [
+                    { path: "branch", select: "name city branchCode" },
+                    { path: "department", select: "name departmentCode" }
+                ]
+            })
+            .populate("assignedBy", "name email")
+            .populate("branch", "name city branchCode");
 
         return res.status(201).json({
             success: true,
@@ -93,7 +132,15 @@ const getMyAssignments = async (req, res) => {
             staff: req.user._id,
             status: "ASSIGNED"
         })
-            .populate("shift", "title description startAt endAt")
+            .populate({
+                path: "shift",
+                select: "title description startAt endAt branch department",
+                populate: [
+                    { path: "branch", select: "name city branchCode" },
+                    { path: "department", select: "name departmentCode" }
+                ]
+            })
+            .populate("branch", "name city branchCode")
             .sort({ startAt: 1 });
 
         return res.status(200).json({
@@ -114,9 +161,24 @@ const getMyAssignments = async (req, res) => {
 const getAllAssignments = async (req, res) => {
     try {
         const assignments = await Assignment.find()
-            .populate("staff", "name email")
-            .populate("shift", "title description startAt endAt")
+            .populate({
+                path: "staff",
+                select: "name email branch department",
+                populate: [
+                    { path: "branch", select: "name city branchCode" },
+                    { path: "department", select: "name departmentCode" }
+                ]
+            })
+            .populate({
+                path: "shift",
+                select: "title description startAt endAt branch department",
+                populate: [
+                    { path: "branch", select: "name city branchCode" },
+                    { path: "department", select: "name departmentCode" }
+                ]
+            })
             .populate("assignedBy", "name email")
+            .populate("branch", "name city branchCode")
             .sort({ startAt: 1 });
 
         return res.status(200).json({

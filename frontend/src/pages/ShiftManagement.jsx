@@ -5,7 +5,11 @@ import ManagerNavbar from "../components/ManagerNavbar";
 
 function ShiftManagement() {
     const [shifts, setShifts] = useState([]);
+    const [branches, setBranches] = useState([]);
+    const [departments, setDepartments] = useState([]);
+
     const [loading, setLoading] = useState(true);
+    const [departmentLoading, setDepartmentLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [editingId, setEditingId] = useState(null);
@@ -14,8 +18,56 @@ function ShiftManagement() {
         title: "",
         description: "",
         startAt: "",
-        endAt: ""
+        endAt: "",
+        branch: "",
+        department: ""
     });
+
+    // Get ID whether a reference is populated or just an ID
+    const getReferenceId = (reference) => {
+        if (!reference) return "";
+        return typeof reference === "object"
+            ? reference._id
+            : reference;
+    };
+
+    // Fetch all branches
+    const fetchBranches = async () => {
+        try {
+            const response = await API.get("/branches");
+            setBranches(response.data.branches || []);
+        } catch (err) {
+            setError(
+                err.response?.data?.message || "Unable to load branches."
+            );
+        }
+    };
+
+    // Fetch departments belonging to selected branch
+    const fetchDepartments = async (branchId) => {
+        if (!branchId) {
+            setDepartments([]);
+            return;
+        }
+
+        setDepartmentLoading(true);
+
+        try {
+            const response = await API.get(
+                `/branches/${branchId}/departments`
+            );
+
+            setDepartments(response.data.departments || []);
+        } catch (err) {
+            setDepartments([]);
+            setError(
+                err.response?.data?.message ||
+                "Unable to load departments."
+            );
+        } finally {
+            setDepartmentLoading(false);
+        }
+    };
 
     // Fetch all shifts
     const fetchShifts = async () => {
@@ -23,22 +75,45 @@ function ShiftManagement() {
             const response = await API.get("/shifts");
             setShifts(response.data.shifts || response.data || []);
         } catch (err) {
-            setError(err.response?.data?.message || "Unable to load shifts.");
+            setError(
+                err.response?.data?.message || "Unable to load shifts."
+            );
         } finally {
             setLoading(false);
         }
     };
 
     useEffect(() => {
+        fetchBranches();
         fetchShifts();
     }, []);
 
-    // Handle form inputs
+    // Handle normal form inputs
     const handleChange = (e) => {
-        setForm({
-            ...form,
-            [e.target.name]: e.target.value
-        });
+        const { name, value } = e.target;
+
+        setForm((previous) => ({
+            ...previous,
+            [name]: value
+        }));
+    };
+
+    // Handle branch selection
+    const handleBranchChange = async (e) => {
+        const branchId = e.target.value;
+
+        setForm((previous) => ({
+            ...previous,
+            branch: branchId,
+            department: ""
+        }));
+
+        setDepartments([]);
+        setError("");
+
+        if (branchId) {
+            await fetchDepartments(branchId);
+        }
     };
 
     // Reset form
@@ -47,17 +122,23 @@ function ShiftManagement() {
             title: "",
             description: "",
             startAt: "",
-            endAt: ""
+            endAt: "",
+            branch: "",
+            department: ""
         });
+
+        setDepartments([]);
         setEditingId(null);
     };
 
     // Convert date to datetime-local format
     const formatDateForInput = (date) => {
         const value = new Date(date);
+
         const localDate = new Date(
             value.getTime() - value.getTimezoneOffset() * 60000
         );
+
         return localDate.toISOString().slice(0, 16);
     };
 
@@ -68,6 +149,16 @@ function ShiftManagement() {
         setError("");
         setSuccess("");
 
+        if (!form.branch) {
+            setError("Please select a branch.");
+            return;
+        }
+
+        if (!form.department) {
+            setError("Please select a department.");
+            return;
+        }
+
         if (new Date(form.endAt) <= new Date(form.startAt)) {
             setError("End time must be after start time.");
             return;
@@ -77,7 +168,9 @@ function ShiftManagement() {
             title: form.title,
             description: form.description,
             startAt: new Date(form.startAt).toISOString(),
-            endAt: new Date(form.endAt).toISOString()
+            endAt: new Date(form.endAt).toISOString(),
+            branch: form.branch,
+            department: form.department
         };
 
         try {
@@ -101,35 +194,40 @@ function ShiftManagement() {
     };
 
     // Start editing
-    const handleEdit = (shift) => {
+    const handleEdit = async (shift) => {
         setError("");
         setSuccess("");
+
+        const branchId = getReferenceId(shift.branch);
+        const departmentId = getReferenceId(shift.department);
+
         setEditingId(shift._id);
 
         setForm({
             title: shift.title,
             description: shift.description || "",
             startAt: formatDateForInput(shift.startAt),
-            endAt: formatDateForInput(shift.endAt)
+            endAt: formatDateForInput(shift.endAt),
+            branch: branchId,
+            department: departmentId
         });
+
+        if (branchId) {
+            await fetchDepartments(branchId);
+        } else {
+            setDepartments([]);
+        }
 
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     // Delete shift
     const handleDelete = async (shiftId) => {
-        console.log("Delete button clicked:", shiftId);
-
         const confirmed = window.confirm(
             "Are you sure you want to delete this shift?"
         );
 
-        console.log("Confirmation result:", confirmed);
-
-        if (!confirmed) {
-            console.log("Shift deletion cancelled.");
-            return;
-        }
+        if (!confirmed) return;
 
         setError("");
         setSuccess("");
@@ -175,6 +273,7 @@ function ShiftManagement() {
                 <form onSubmit={handleSubmit}>
                     <div>
                         <label>Shift Title</label>
+                        <br />
                         <input
                             type="text"
                             name="title"
@@ -185,8 +284,11 @@ function ShiftManagement() {
                         />
                     </div>
 
+                    <br />
+
                     <div>
                         <label>Description</label>
+                        <br />
                         <textarea
                             name="description"
                             placeholder="Enter shift description"
@@ -195,8 +297,64 @@ function ShiftManagement() {
                         />
                     </div>
 
+                    <br />
+
+                    <div>
+                        <label>Branch</label>
+                        <br />
+                        <select
+                            name="branch"
+                            value={form.branch}
+                            onChange={handleBranchChange}
+                            required
+                        >
+                            <option value="">Select Branch</option>
+
+                            {branches.map((branch) => (
+                                <option
+                                    key={branch._id}
+                                    value={branch._id}
+                                >
+                                    {branch.name} - {branch.city}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <br />
+
+                    <div>
+                        <label>Department</label>
+                        <br />
+                        <select
+                            name="department"
+                            value={form.department}
+                            onChange={handleChange}
+                            disabled={!form.branch || departmentLoading}
+                            required
+                        >
+                            <option value="">
+                                {departmentLoading
+                                    ? "Loading departments..."
+                                    : "Select Department"}
+                            </option>
+
+                            {departments.map((department) => (
+                                <option
+                                    key={department._id}
+                                    value={department._id}
+                                >
+                                    {department.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <br />
+
                     <div>
                         <label>Start Date and Time</label>
+                        <br />
                         <input
                             type="datetime-local"
                             name="startAt"
@@ -206,8 +364,11 @@ function ShiftManagement() {
                         />
                     </div>
 
+                    <br />
+
                     <div>
                         <label>End Date and Time</label>
+                        <br />
                         <input
                             type="datetime-local"
                             name="endAt"
@@ -216,6 +377,8 @@ function ShiftManagement() {
                             required
                         />
                     </div>
+
+                    <br />
 
                     <button type="submit">
                         {editingId ? "Update Shift" : "Create Shift"}
@@ -264,6 +427,19 @@ function ShiftManagement() {
 
                         <p>
                             {shift.description || "No description"}
+                        </p>
+
+                        <p>
+                            <strong>Branch:</strong>{" "}
+                            {shift.branch?.name || "Not assigned"}
+                            {shift.branch?.city
+                                ? ` - ${shift.branch.city}`
+                                : ""}
+                        </p>
+
+                        <p>
+                            <strong>Department:</strong>{" "}
+                            {shift.department?.name || "Not assigned"}
                         </p>
 
                         <p>

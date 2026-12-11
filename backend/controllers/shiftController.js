@@ -1,11 +1,20 @@
 
 const Shift = require("../models/Shift");
 const Assignment = require("../models/Assignment");
+const Branch = require("../models/Branch");
+const Department = require("../models/Department");
 
 // Create a new shift
 const createShift = async (req, res) => {
     try {
-        const { title, description, startAt, endAt } = req.body;
+        const {
+            title,
+            description,
+            startAt,
+            endAt,
+            branch: branchId,
+            department: departmentId
+        } = req.body;
 
         if (!title || !startAt || !endAt) {
             return res.status(400).json({
@@ -24,12 +33,46 @@ const createShift = async (req, res) => {
             });
         }
 
+        // Use selected branch/department or manager's assigned branch/department
+        const selectedBranchId = branchId || req.user.branch;
+        const selectedDepartmentId = departmentId || req.user.department;
+
+        if (!selectedBranchId || !selectedDepartmentId) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a branch and department."
+            });
+        }
+
+        const branch = await Branch.findById(selectedBranchId);
+
+        if (!branch) {
+            return res.status(404).json({
+                success: false,
+                message: "Branch not found."
+            });
+        }
+
+        const department = await Department.findOne({
+            _id: selectedDepartmentId,
+            branch: branch._id
+        });
+
+        if (!department) {
+            return res.status(400).json({
+                success: false,
+                message: "Selected department does not belong to the selected branch."
+            });
+        }
+
         const shift = await Shift.create({
             title,
             description,
             startAt: start,
             endAt: end,
-            createdBy: req.user._id
+            createdBy: req.user._id,
+            branch: branch._id,
+            department: department._id
         });
 
         return res.status(201).json({
@@ -51,6 +94,8 @@ const getAllShifts = async (req, res) => {
     try {
         const shifts = await Shift.find()
             .populate("createdBy", "name email")
+            .populate("branch", "name city branchCode")
+            .populate("department", "name departmentCode")
             .sort({ startAt: 1 });
 
         return res.status(200).json({
@@ -81,7 +126,6 @@ const updateShift = async (req, res) => {
             });
         }
 
-        // Check whether this shift has any assignment records
         const existingAssignment = await Assignment.findOne({
             shift: shift._id
         });
@@ -109,6 +153,7 @@ const updateShift = async (req, res) => {
 
         if (title !== undefined) shift.title = title;
         if (description !== undefined) shift.description = description;
+
         shift.startAt = newStart;
         shift.endAt = newEnd;
 
@@ -140,7 +185,6 @@ const deleteShift = async (req, res) => {
             });
         }
 
-        // Prevent deletion if assignment history exists
         const existingAssignment = await Assignment.findOne({
             shift: shift._id
         });

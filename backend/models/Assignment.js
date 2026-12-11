@@ -21,6 +21,12 @@ const assignmentSchema = new mongoose.Schema(
             required: true
         },
 
+        branch: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Branch",
+            default: null
+        },
+
         startAt: {
             type: Date,
             required: true

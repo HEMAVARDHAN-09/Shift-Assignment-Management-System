@@ -27,6 +27,18 @@ const userSchema = new mongoose.Schema(
             type: String,
             enum: ["STAFF", "MANAGER"],
             default: "STAFF"
+        },
+
+        branch: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Branch",
+            default: null
+        },
+
+        department: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Department",
+            default: null
         }
     },
     {
