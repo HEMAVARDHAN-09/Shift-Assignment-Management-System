@@ -1,24 +1,32 @@
 
 const User = require("../models/User");
+const Branch = require("../models/Branch");
+const Department = require("../models/Department");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 // STAFF Registration
 const registerUser = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const {
+            name,
+            email,
+            password,
+            branch,
+            department
+        } = req.body;
 
-        if (!name || !email || !password) {
+        if (!name || !email || !password || !branch || !department) {
             return res.status(400).json({
                 success: false,
-                message: "Please provide name, email and password"
+                message: "Please provide name, email, password, branch and department."
             });
         }
 
         if (password.length < 6) {
             return res.status(400).json({
                 success: false,
-                message: "Password must contain at least 6 characters"
+                message: "Password must contain at least 6 characters."
             });
         }
 
@@ -29,17 +37,42 @@ const registerUser = async (req, res) => {
         if (existingUser) {
             return res.status(409).json({
                 success: false,
-                message: "Email is already registered"
+                message: "Email is already registered."
+            });
+        }
+
+        // Validate branch
+        const selectedBranch = await Branch.findById(branch);
+
+        if (!selectedBranch) {
+            return res.status(404).json({
+                success: false,
+                message: "Selected branch not found."
+            });
+        }
+
+        // Validate department belongs to selected branch
+        const selectedDepartment = await Department.findOne({
+            _id: department,
+            branch: branch
+        });
+
+        if (!selectedDepartment) {
+            return res.status(400).json({
+                success: false,
+                message: "Selected department does not belong to this branch."
             });
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await User.create({
-            name,
-            email,
+            name: name.trim(),
+            email: email.toLowerCase().trim(),
             password: hashedPassword,
-            role: "STAFF"
+            role: "STAFF",
+            branch: selectedBranch._id,
+            department: selectedDepartment._id
         });
 
         res.status(201).json({
@@ -49,7 +82,9 @@ const registerUser = async (req, res) => {
                 id: user._id,
                 name: user.name,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                branch: user.branch,
+                department: user.department
             }
         });
 

@@ -1,13 +1,21 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import API from "../api/axios";
 import "./Auth.css";
 
 function Register() {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+
+    const [branches, setBranches] = useState([]);
+    const [departments, setDepartments] = useState([]);
+
+    const [branch, setBranch] = useState("");
+    const [department, setDepartment] = useState("");
+
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
@@ -15,16 +23,61 @@ function Register() {
     const { register } = useAuth();
     const navigate = useNavigate();
 
+    // Load branches
+    useEffect(() => {
+        const fetchBranches = async () => {
+            try {
+                const response = await API.get("/branches");
+                setBranches(response.data.branches || []);
+            } catch (err) {
+                setError("Unable to load branches.");
+            }
+        };
+
+        fetchBranches();
+    }, []);
+
+    // Load departments when branch changes
+    const handleBranchChange = async (e) => {
+        const branchId = e.target.value;
+
+        setBranch(branchId);
+        setDepartment("");
+        setDepartments([]);
+        setError("");
+
+        if (!branchId) return;
+
+        try {
+            const response = await API.get(
+                `/branches/${branchId}/departments`
+            );
+
+            setDepartments(response.data.departments || []);
+        } catch (err) {
+            setError("Unable to load departments.");
+        }
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+
         setError("");
         setSuccess("");
         setLoading(true);
 
         try {
-            await register(name, email, password);
+            await register(
+                name,
+                email,
+                password,
+                branch,
+                department
+            );
 
-            setSuccess("Registration successful! Redirecting to login...");
+            setSuccess(
+                "Registration successful! Redirecting to login..."
+            );
 
             setTimeout(() => {
                 navigate("/login");
@@ -84,7 +137,41 @@ function Register() {
                         required
                     />
 
-                    <button type="submit" disabled={loading}>
+                    <label>Branch</label>
+                    <select
+                        value={branch}
+                        onChange={handleBranchChange}
+                        required
+                    >
+                        <option value="">Select Branch</option>
+
+                        {branches.map((item) => (
+                            <option key={item._id} value={item._id}>
+                                {item.name} - {item.city}
+                            </option>
+                        ))}
+                    </select>
+
+                    <label>Department</label>
+                    <select
+                        value={department}
+                        onChange={(e) => setDepartment(e.target.value)}
+                        disabled={!branch}
+                        required
+                    >
+                        <option value="">Select Department</option>
+
+                        {departments.map((item) => (
+                            <option key={item._id} value={item._id}>
+                                {item.name}
+                            </option>
+                        ))}
+                    </select>
+
+                    <button
+                        type="submit"
+                        disabled={loading || !branch || !department}
+                    >
                         {loading ? "Registering..." : "Register"}
                     </button>
                 </form>

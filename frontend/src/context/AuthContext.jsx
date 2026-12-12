@@ -31,11 +31,13 @@ export const AuthProvider = ({ children }) => {
         return user;
     };
 
-    const register = async (name, email, password) => {
+    const register = async (name, email, password, branch, department) => {
         const response = await API.post("/auth/register", {
             name,
             email,
-            password
+            password,
+            branch,
+            department
         });
 
         return response.data;
