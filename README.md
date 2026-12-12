@@ -1,54 +1,69 @@
+
 # SHIFT FLOW – Shift Assignment Management System
 
-A full-stack web application designed to simplify employee shift scheduling and assignment management. It enables managers to create shifts, assign them to staff members, and monitor assignments while allowing staff to view their scheduled shifts.
+A full-stack MERN application for centralized employee shift scheduling and assignment management across multiple company branches.
 
-The system uses JWT authentication, role-based authorization, and MongoDB database persistence. It also prevents overlapping shift assignments for the same staff member.
+Managers can create shifts, manage staff, and assign shifts across branches. Staff members can register with their branch and department and view their assigned shifts.
+
+The system uses JWT authentication, role-based authorization, MongoDB persistence, and backend validation to prevent overlapping shift assignments.
 
 ## 1. Project Overview
 
-**Project Name:** SHIFT FLOW – Shift Assignment Management System
-
-**Assignment ID:** FSD-09
-
-**Domain:** Full Stack Development
-
-**User Roles:**
-- STAFF
-- MANAGER
+- **Project Name:** SHIFT FLOW – Shift Assignment Management System
+- **Assignment ID:** FSD-09
+- **Domain:** Full Stack Development
+- **User Roles:** STAFF, MANAGER
 
 ### Objective
 
-To develop a shift management system that allows managers to manage work schedules and assign shifts to staff members while ensuring that a staff member cannot receive overlapping shift assignments.
+To develop a centralized shift management system supporting multiple branches and departments while ensuring reliable employee scheduling and preventing overlapping assignments.
 
 ## 2. Key Features
 
 ### Authentication and Authorization
-- Staff registration and login.
+- Staff registration with branch and department selection.
 - Manager login.
 - JWT-based authentication.
 - Password hashing using bcrypt.
-- Protected backend API endpoints.
+- Protected API endpoints.
 - Role-based access control.
+
+### Multi-Branch Management
+The system supports five branches:
+
+1. Chennai
+2. Bangalore
+3. Hyderabad
+4. Mumbai
+5. Delhi
+
+Each branch contains four departments:
+- IT
+- HR
+- Operations
+- Sales
+
+A total of 20 department records are maintained in the database.
 
 ### Staff Features
 - Register and log in.
+- Select branch and department during registration.
 - Access the Staff Dashboard.
-- View assigned shifts.
-- View shift details and timings.
+- View assigned shifts and timings.
 
 ### Manager Features
-- Log in to the Manager Dashboard.
+- Access the Manager Dashboard.
 - View registered staff members.
-- Create shifts with start and end times.
-- View available shifts.
+- Create, edit, and delete shifts.
+- Select a branch and department when creating shifts.
 - Assign shifts to staff members.
-- View all shift assignments.
+- View all assignments across branches.
 
 ### Business Rules
-- A staff member cannot be assigned overlapping shifts.
-- Overlapping assignments are rejected by the backend.
-- Assignment data is stored in MongoDB.
-- Backend APIs retrieve actual database records.
+- A staff member cannot receive overlapping active assignments.
+- Department selection depends on the selected branch.
+- Department and branch relationships are validated by the backend.
+- All branch assignments are stored in one centralized `assignments` collection.
 
 ## 3. Technology Stack
 
@@ -70,60 +85,101 @@ To develop a shift management system that allows managers to manage work schedul
 ## 4. System Architecture
 
 ```text
-             USER
-              |
-              v
-       REACT FRONTEND
-           (Vercel)
-              |
-              | REST API Requests
-              v
-       NODE.JS + EXPRESS
-           (Render)
-              |
-        JWT Authentication
-              |
-       Role-Based Middleware
-              |
-              v
-        BUSINESS LOGIC
-              |
-       Overlap Validation
-              |
-              v
-        MONGODB ATLAS
-              |
-              v
-       DATABASE RECORDS
+                    USERS
+                      |
+             REACT FRONTEND
+                  (Vercel)
+                      |
+                REST API
+                      |
+             NODE.JS + EXPRESS
+                  (Render)
+                      |
+          JWT Authentication
+                      |
+           Role-Based Middleware
+                      |
+              BUSINESS LOGIC
+                      |
+       Branch and Department Validation
+                      |
+        Overlapping Shift Validation
+                      |
+               MONGODB ATLAS
+                      |
+    ---------------------------------
+    |       |          |            |
+   Users  Branches  Departments   Shifts
+                      |
+                 Assignments
+             (Centralized Collection)
 ```
 
-## 5. User Roles and Permissions
+## 5. Branch and Department Structure
+
+| Branch | Departments |
+|---|---|
+| Chennai | IT, HR, Operations, Sales |
+| Bangalore | IT, HR, Operations, Sales |
+| Hyderabad | IT, HR, Operations, Sales |
+| Mumbai | IT, HR, Operations, Sales |
+| Delhi | IT, HR, Operations, Sales |
+
+Branches and departments are maintained as separate MongoDB collections and connected through ObjectId references.
+
+## 6. User Roles and Permissions
 
 | Functionality | STAFF | MANAGER |
 |---|---|---|
-| Register | Yes | No public manager registration |
+| Staff registration | Yes | No public manager registration |
 | Login | Yes | Yes |
+| Select branch and department | Yes, during registration | Not applicable |
 | View own assigned shifts | Yes | No |
 | View staff members | No | Yes |
-| Create shifts | No | Yes |
+| Create and manage shifts | No | Yes |
 | Assign shifts | No | Yes |
 | View all assignments | No | Yes |
 
-## 6. Database Collections
+## 7. Database Collections
 
-The application uses MongoDB Atlas for persistent data storage.
+The application uses MongoDB Atlas for persistent storage.
 
 ### Users Collection
 
-Stores user account information.
+Stores user account and organizational information.
 
 | Field | Description |
 |---|---|
 | _id | Unique user identifier |
-| name | User's name |
-| email | User's email address |
+| name | User name |
+| email | User email |
 | password | Hashed password |
 | role | STAFF or MANAGER |
+| branch | Reference to branch |
+| department | Reference to department |
+
+### Branches Collection
+
+Stores the five company branches.
+
+| Field | Description |
+|---|---|
+| _id | Unique branch identifier |
+| name | Branch name |
+| city | Branch city |
+| branchCode | Unique branch code |
+| address | Branch address |
+
+### Departments Collection
+
+Stores four departments for each branch.
+
+| Field | Description |
+|---|---|
+| _id | Unique department identifier |
+| name | Department name |
+| departmentCode | Department code |
+| branch | Reference to branch |
 
 ### Shifts Collection
 
@@ -137,10 +193,12 @@ Stores shift information.
 | startAt | Shift start date and time |
 | endAt | Shift end date and time |
 | createdBy | Manager who created the shift |
+| branch | Reference to branch |
+| department | Reference to department |
 
 ### Assignments Collection
 
-Stores staff shift assignments.
+Stores assignments from all five branches in one common collection.
 
 | Field | Description |
 |---|---|
@@ -148,11 +206,12 @@ Stores staff shift assignments.
 | staff | Assigned staff member |
 | shift | Assigned shift |
 | assignedBy | Manager who assigned the shift |
+| branch | Reference to branch |
 | startAt | Assignment start time |
 | endAt | Assignment end time |
 | status | ASSIGNED or CANCELLED |
 
-## 7. API Endpoints
+## 8. API Endpoints
 
 Base URL:
 
@@ -164,8 +223,15 @@ https://shift-assignment-management-system-55qo.onrender.com/api
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | /auth/register | Register staff |
+| POST | /auth/register | Register staff with branch and department |
 | POST | /auth/login | Authenticate user |
+
+### Branch APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /branches | Retrieve all branches |
+| GET | /branches/:branchId/departments | Retrieve departments for a branch |
 
 ### User APIs
 
@@ -188,13 +254,9 @@ https://shift-assignment-management-system-55qo.onrender.com/api
 | GET | /assignments/my | STAFF | View own assignments |
 | GET | /assignments/all | MANAGER | View all assignments |
 
-## 8. Overlapping Shift Prevention
+## 9. Overlapping Shift Prevention
 
-One of the most important business rules is preventing a staff member from receiving overlapping shifts.
-
-The backend checks whether the staff member already has an active assignment during the requested time period.
-
-The overlap condition is:
+The backend checks whether a staff member already has an active assignment during the requested period.
 
 ```javascript
 Assignment.findOne({
@@ -207,23 +269,19 @@ Assignment.findOne({
 
 If an overlapping assignment exists, the backend rejects the request with HTTP status code `409 Conflict`.
 
-**Error message:**
+Error message:
 
 ```text
 Shift conflict! This staff member already has an overlapping assignment
 ```
 
-This ensures that a staff member cannot be assigned to two shifts at the same time.
-
-## 9. Project Folder Structure
+## 10. Project Folder Structure
 
 ```text
 Shift-Assignment-Management-System/
 │
 ├── backend/
 │   ├── config/
-│   │   └── db.js
-│   │
 │   ├── controllers/
 │   ├── middleware/
 │   ├── models/
@@ -249,28 +307,22 @@ Shift-Assignment-Management-System/
 └── README.md
 ```
 
-## 10. Installation and Setup
+## 11. Installation and Setup
 
 ### Prerequisites
-
 - Node.js and npm
 - MongoDB Atlas account
 - Git
 - VS Code
 
-### Step 1: Clone the repository
+### Clone the Repository
 
 ```bash
 git clone https://github.com/HEMAVARDHAN-09/Shift-Assignment-Management-System.git
-```
-
-### Step 2: Navigate to the project
-
-```bash
 cd Shift-Assignment-Management-System
 ```
 
-### Step 3: Configure the backend
+### Backend Setup
 
 ```bash
 cd backend
@@ -285,19 +337,13 @@ JWT_SECRET=your_secure_jwt_secret
 PORT=5000
 ```
 
-### Step 4: Start the backend
+Start the backend:
 
 ```bash
 npm run dev
 ```
 
-If a development script is not configured, use:
-
-```bash
-node server.js
-```
-
-### Step 5: Configure the frontend
+### Frontend Setup
 
 Open another terminal:
 
@@ -312,38 +358,34 @@ Create a `.env` file inside the frontend folder:
 VITE_API_URL=http://localhost:5000/api
 ```
 
-### Step 6: Start the frontend
+Start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Open the local frontend URL displayed in the terminal, usually:
+Open:
 
 ```text
 http://localhost:5173
 ```
 
-## 11. Environment Configuration
-
-Sensitive configuration values are stored in environment variables instead of being hardcoded into the source code.
+## 12. Environment Configuration
 
 - `MONGO_URI` – MongoDB connection string.
-- `JWT_SECRET` – Secret used for signing and verifying JWT tokens.
+- `JWT_SECRET` – Secret used for JWT signing and verification.
 - `PORT` – Backend server port.
-- `VITE_API_URL` – Frontend backend API base URL.
+- `VITE_API_URL` – Backend API base URL.
 
-**Important:** Never commit `.env` files or database credentials to GitHub.
+Never commit `.env` files or database credentials to GitHub.
 
-## 12. Live Deployment
+## 13. Live Deployment
 
-The application is deployed and accessible online.
-
-**Frontend Application – Vercel**
+**Frontend – Vercel**
 
 https://shift-flow-app-sepia.vercel.app/
 
-**Backend API – Render**
+**Backend – Render**
 
 https://shift-assignment-management-system-55qo.onrender.com
 
@@ -351,27 +393,28 @@ https://shift-assignment-management-system-55qo.onrender.com
 
 https://github.com/HEMAVARDHAN-09/Shift-Assignment-Management-System
 
-## 13. Testing
+## 14. Testing
 
-The following major functionalities have been tested:
+The following functionalities have been tested:
 
 - Staff registration and login.
 - Manager login.
-- JWT authentication and protected routes.
-- Role-based authorization.
-- Manager shift creation.
-- Manager shift assignment.
-- Staff viewing assigned shifts.
-- Manager viewing assignments.
-- Rejection of overlapping shift assignments.
-- Frontend and backend integration with MongoDB Atlas.
+- JWT authentication and role-based authorization.
+- Five branch creation and retrieval.
+- Twenty department records.
+- Branch-based staff registration.
+- Branch and department selection during shift creation.
+- Shift creation and management.
+- Cross-branch shift assignments.
+- Centralized assignment storage.
+- Overlapping shift prevention.
+- Staff dashboard assignment retrieval.
+- MongoDB Atlas integration.
 
-## 14. Conclusion
+A total of 11 assignment documents were verified in the centralized `assignments` collection during cross-branch testing.
 
-SHIFT FLOW provides a centralized solution for employee shift scheduling and assignment management. By combining React, Node.js, Express.js, and MongoDB, the application provides persistent data storage, secure authentication, role-based access, and reliable shift assignment.
+## 15. Conclusion
 
-The overlapping shift validation ensures that staff members are not assigned conflicting work schedules.
-
----
+SHIFT FLOW provides a centralized solution for employee shift scheduling across five branches and twenty departments. It combines React, Node.js, Express.js, and MongoDB to provide secure authentication, branch-based staff management, shift scheduling, and reliable assignment validation.
 
 **SHIFT FLOW – Learn. Manage. Schedule.**
