@@ -1,0 +1,202 @@
+
+const Assignment = require("../models/Assignment");
+const Shift = require("../models/Shift");
+const User = require("../models/User");
+
+// Manager assigns a shift to a staff member
+const assignShift = async (req, res) => {
+    try {
+        const { staffId, shiftId } = req.body;
+
+        if (!staffId || !shiftId) {
+            return res.status(400).json({
+                success: false,
+                message: "Staff ID and Shift ID are required."
+            });
+        }
+
+        // Find staff member
+        const staff = await User.findOne({
+            _id: staffId,
+            role: "STAFF"
+        });
+
+        if (!staff) {
+            return res.status(404).json({
+                success: false,
+                message: "Staff member not found."
+            });
+        }
+
+        // Find shift
+        const shift = await Shift.findById(shiftId);
+
+        if (!shift) {
+            return res.status(404).json({
+                success: false,
+                message: "Shift not found."
+            });
+        }
+
+        // Validate branch connections
+        if (!staff.branch || !shift.branch) {
+            return res.status(400).json({
+                success: false,
+                message: "Staff member and shift must have a branch assigned."
+            });
+        }
+
+        if (staff.branch.toString() !== shift.branch.toString()) {
+            return res.status(400).json({
+                success: false,
+                message: "Staff member and shift must belong to the same branch."
+            });
+        }
+
+        // Validate department connections
+        if (
+            staff.department &&
+            shift.department &&
+            staff.department.toString() !== shift.department.toString()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Staff member and shift must belong to the same department."
+            });
+        }
+
+        // Check for overlapping active assignments
+        const overlappingAssignment = await Assignment.findOne({
+            staff: staffId,
+            status: "ASSIGNED",
+            startAt: { $lt: shift.endAt },
+            endAt: { $gt: shift.startAt }
+        });
+
+        if (overlappingAssignment) {
+            return res.status(409).json({
+                success: false,
+                message: "Shift conflict! This staff member already has an overlapping assignment."
+            });
+        }
+
+        // Create assignment with branch reference
+        const assignment = await Assignment.create({
+            staff: staffId,
+            shift: shiftId,
+            assignedBy: req.user._id,
+            branch: staff.branch,
+            startAt: shift.startAt,
+            endAt: shift.endAt
+        });
+
+        // Return populated assignment details
+        const populatedAssignment = await Assignment.findById(assignment._id)
+            .populate({
+                path: "staff",
+                select: "name email branch department",
+                populate: [
+                    { path: "branch", select: "name city branchCode" },
+                    { path: "department", select: "name departmentCode" }
+                ]
+            })
+            .populate({
+                path: "shift",
+                select: "title description startAt endAt branch department",
+                populate: [
+                    { path: "branch", select: "name city branchCode" },
+                    { path: "department", select: "name departmentCode" }
+                ]
+            })
+            .populate("assignedBy", "name email")
+            .populate("branch", "name city branchCode");
+
+        return res.status(201).json({
+            success: true,
+            message: "Shift assigned successfully.",
+            assignment: populatedAssignment
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+// Staff views their own assignments
+const getMyAssignments = async (req, res) => {
+    try {
+        const assignments = await Assignment.find({
+            staff: req.user._id,
+            status: "ASSIGNED"
+        })
+            .populate({
+                path: "shift",
+                select: "title description startAt endAt branch department",
+                populate: [
+                    { path: "branch", select: "name city branchCode" },
+                    { path: "department", select: "name departmentCode" }
+                ]
+            })
+            .populate("branch", "name city branchCode")
+            .sort({ startAt: 1 });
+
+        return res.status(200).json({
+            success: true,
+            count: assignments.length,
+            assignments
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+// Manager views all assignments
+const getAllAssignments = async (req, res) => {
+    try {
+        const assignments = await Assignment.find()
+            .populate({
+                path: "staff",
+                select: "name email branch department",
+                populate: [
+                    { path: "branch", select: "name city branchCode" },
+                    { path: "department", select: "name departmentCode" }
+                ]
+            })
+            .populate({
+                path: "shift",
+                select: "title description startAt endAt branch department",
+                populate: [
+                    { path: "branch", select: "name city branchCode" },
+                    { path: "department", select: "name departmentCode" }
+                ]
+            })
+            .populate("assignedBy", "name email")
+            .populate("branch", "name city branchCode")
+            .sort({ startAt: 1 });
+
+        return res.status(200).json({
+            success: true,
+            count: assignments.length,
+            assignments
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+module.exports = {
+    assignShift,
+    getMyAssignments,
+    getAllAssignments
+};
