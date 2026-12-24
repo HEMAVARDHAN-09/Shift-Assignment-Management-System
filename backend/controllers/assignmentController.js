@@ -15,6 +15,7 @@ const assignShift = async (req, res) => {
             });
         }
 
+        // Find staff member
         const staff = await User.findOne({
             _id: staffId,
             role: "STAFF"
@@ -27,6 +28,7 @@ const assignShift = async (req, res) => {
             });
         }
 
+        // Find shift
         const shift = await Shift.findById(shiftId);
 
         if (!shift) {
@@ -53,8 +55,8 @@ const assignShift = async (req, res) => {
 
         // Validate department
         if (
-            staff.department &&
-            shift.department &&
+            !staff.department ||
+            !shift.department ||
             staff.department.toString() !== shift.department.toString()
         ) {
             return res.status(400).json({
@@ -78,15 +80,18 @@ const assignShift = async (req, res) => {
             });
         }
 
+        // Create assignment
         const assignment = await Assignment.create({
             staff: staffId,
             shift: shiftId,
             assignedBy: req.user._id,
             branch: staff.branch,
+            department: staff.department,
             startAt: shift.startAt,
             endAt: shift.endAt
         });
 
+        // Populate assignment details
         const populatedAssignment = await Assignment.findById(assignment._id)
             .populate({
                 path: "staff",
@@ -105,7 +110,8 @@ const assignShift = async (req, res) => {
                 ]
             })
             .populate("assignedBy", "name email")
-            .populate("branch", "name city branchCode");
+            .populate("branch", "name city branchCode")
+            .populate("department", "name departmentCode");
 
         return res.status(201).json({
             success: true,
@@ -120,6 +126,7 @@ const assignShift = async (req, res) => {
         });
     }
 };
+
 
 // Staff views their own active assignments
 const getMyAssignments = async (req, res) => {
@@ -137,6 +144,7 @@ const getMyAssignments = async (req, res) => {
                 ]
             })
             .populate("branch", "name city branchCode")
+            .populate("department", "name departmentCode")
             .sort({ startAt: 1 });
 
         return res.status(200).json({
@@ -152,6 +160,7 @@ const getMyAssignments = async (req, res) => {
         });
     }
 };
+
 
 // Manager views all assignments
 const getAllAssignments = async (req, res) => {
@@ -175,6 +184,7 @@ const getAllAssignments = async (req, res) => {
             })
             .populate("assignedBy", "name email")
             .populate("branch", "name city branchCode")
+            .populate("department", "name departmentCode")
             .sort({ startAt: 1 });
 
         return res.status(200).json({
@@ -190,6 +200,7 @@ const getAllAssignments = async (req, res) => {
         });
     }
 };
+
 
 // Manager cancels an assignment
 const cancelAssignment = async (req, res) => {
@@ -228,6 +239,7 @@ const cancelAssignment = async (req, res) => {
         });
     }
 };
+
 
 module.exports = {
     assignShift,
