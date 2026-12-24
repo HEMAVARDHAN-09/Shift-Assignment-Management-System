@@ -97,7 +97,7 @@ frontend/
 
 ## Backend Repository
 
-https://github.com/HEMAVARDHAN-09/-Shift-Assignment-Management-System-Backend   
+https://github.com/HEMAVARDHAN-09/Shift-Assignment-Management-System
 
 ---
 

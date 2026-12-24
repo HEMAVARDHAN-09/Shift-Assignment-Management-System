@@ -278,7 +278,7 @@ Shift conflict! This staff member already has an overlapping assignment
 ## 10. Project Folder Structure
 
 ```text
-Shift-Assignment-Management-System-Frontend/
+Shift-Assignment-Management-System/
 │
 ├── backend/
 │   ├── config/
@@ -287,22 +287,22 @@ Shift-Assignment-Management-System-Frontend/
 │   ├── models/
 │   ├── routes/
 │   ├── scripts/
+│   ├── .env
 │   ├── package.json
-│   ├── package-lock.json
 │   └── server.js
 │
-├── public/
-├── src/
-│   ├── api/
-│   ├── components/
-│   ├── context/
-│   ├── pages/
-│   ├── App.jsx
-│   └── main.jsx
-├── package.json
-├── package-lock.json
-├── index.html
-├── vite.config.js
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── pages/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── package.json
+│   └── README.md
+│
 ├── .gitignore
 └── README.md
 ```
@@ -318,8 +318,8 @@ Shift-Assignment-Management-System-Frontend/
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/HEMAVARDHAN-09/Shift-Assignment-Management-System-Frontend.git
-cd Shift-Assignment-Management-System-Frontend
+git clone https://github.com/HEMAVARDHAN-09/Shift-Assignment-Management-System.git
+cd Shift-Assignment-Management-System
 ```
 
 ### Backend Setup
@@ -348,10 +348,11 @@ npm run dev
 Open another terminal:
 
 ```bash
+cd frontend
 npm install
 ```
 
-Create a `.env` file in the repository root:
+Create a `.env` file inside the frontend folder:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
@@ -390,7 +391,7 @@ https://shift-assignment-management-system-55qo.onrender.com
 
 **GitHub Repository**
 
-https://github.com/HEMAVARDHAN-09/Shift-Assignment-Management-System-Frontend
+https://github.com/HEMAVARDHAN-09/Shift-Assignment-Management-System
 
 ## 14. Testing
 
