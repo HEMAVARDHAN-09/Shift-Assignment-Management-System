@@ -5,7 +5,8 @@ const router = express.Router();
 const {
     assignShift,
     getMyAssignments,
-    getAllAssignments
+    getAllAssignments,
+    cancelAssignment
 } = require("../controllers/assignmentController");
 
 const protect = require("../middleware/authMiddleware");
@@ -33,6 +34,14 @@ router.get(
     protect,
     authorizeRoles("MANAGER"),
     getAllAssignments
+);
+
+// Manager cancels an assignment
+router.put(
+    "/:id/cancel",
+    protect,
+    authorizeRoles("MANAGER"),
+    cancelAssignment
 );
 
 module.exports = router;

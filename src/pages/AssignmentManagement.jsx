@@ -69,10 +69,7 @@ function AssignmentManagement() {
         try {
             const response = await API.post(
                 "/assignments/assign",
-                {
-                    staffId,
-                    shiftId
-                }
+                { staffId, shiftId }
             );
 
             setSuccess(
@@ -89,6 +86,37 @@ function AssignmentManagement() {
             setError(
                 err.response?.data?.message ||
                 "Failed to assign shift."
+            );
+        }
+    };
+
+    // Cancel assignment
+    const handleCancel = async (assignmentId) => {
+        const confirmCancel = window.confirm(
+            "Are you sure you want to cancel this assignment?"
+        );
+
+        if (!confirmCancel) return;
+
+        setError("");
+        setSuccess("");
+
+        try {
+            const response = await API.put(
+                `/assignments/${assignmentId}/cancel`
+            );
+
+            setSuccess(
+                response.data.message ||
+                "Assignment cancelled successfully!"
+            );
+
+            await fetchData();
+
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Failed to cancel assignment."
             );
         }
     };
@@ -120,8 +148,6 @@ function AssignmentManagement() {
                         <h2>Assign Shift to Staff</h2>
 
                         <form onSubmit={handleAssign}>
-
-                            {/* Select Staff */}
                             <div>
                                 <label>Select Staff Member</label>
 
@@ -147,7 +173,6 @@ function AssignmentManagement() {
                                 </select>
                             </div>
 
-                            {/* Select Shift */}
                             <div>
                                 <label>Select Shift</label>
 
@@ -178,7 +203,6 @@ function AssignmentManagement() {
                             </button>
                         </form>
 
-                        {/* Success and Error Messages */}
                         {error && (
                             <p style={{ color: "red" }}>
                                 {error}
@@ -193,7 +217,6 @@ function AssignmentManagement() {
 
                         <hr />
 
-                        {/* All Assignments */}
                         <h2>All Staff Assignments</h2>
 
                         <p>
@@ -226,9 +249,9 @@ function AssignmentManagement() {
                                     }}
                                 >
                                     <p>
-    <strong>Shift Title:</strong>{" "}
-    {assignment.shift?.title || "Not available"}
-</p>
+                                        <strong>Shift Title:</strong>{" "}
+                                        {assignment.shift?.title || "Not available"}
+                                    </p>
 
                                     <p>
                                         <strong>Staff:</strong>{" "}
@@ -269,6 +292,26 @@ function AssignmentManagement() {
                                         <strong>Status:</strong>{" "}
                                         {assignment.status}
                                     </p>
+
+                                    {assignment.status === "ASSIGNED" && (
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                handleCancel(assignment._id)
+                                            }
+                                            style={{
+                                                backgroundColor: "#dc2626",
+                                                color: "white",
+                                                border: "none",
+                                                padding: "10px 16px",
+                                                borderRadius: "6px",
+                                                cursor: "pointer",
+                                                marginTop: "8px"
+                                            }}
+                                        >
+                                            Cancel Assignment
+                                        </button>
+                                    )}
                                 </div>
                             );
                         })}

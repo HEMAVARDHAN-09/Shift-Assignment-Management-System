@@ -15,7 +15,6 @@ const assignShift = async (req, res) => {
             });
         }
 
-        // Find staff member
         const staff = await User.findOne({
             _id: staffId,
             role: "STAFF"
@@ -28,7 +27,6 @@ const assignShift = async (req, res) => {
             });
         }
 
-        // Find shift
         const shift = await Shift.findById(shiftId);
 
         if (!shift) {
@@ -38,7 +36,7 @@ const assignShift = async (req, res) => {
             });
         }
 
-        // Validate branch connections
+        // Validate branch
         if (!staff.branch || !shift.branch) {
             return res.status(400).json({
                 success: false,
@@ -53,7 +51,7 @@ const assignShift = async (req, res) => {
             });
         }
 
-        // Validate department connections
+        // Validate department
         if (
             staff.department &&
             shift.department &&
@@ -65,7 +63,7 @@ const assignShift = async (req, res) => {
             });
         }
 
-        // Check for overlapping active assignments
+        // Check overlapping active assignments
         const overlappingAssignment = await Assignment.findOne({
             staff: staffId,
             status: "ASSIGNED",
@@ -80,7 +78,6 @@ const assignShift = async (req, res) => {
             });
         }
 
-        // Create assignment with branch reference
         const assignment = await Assignment.create({
             staff: staffId,
             shift: shiftId,
@@ -90,7 +87,6 @@ const assignShift = async (req, res) => {
             endAt: shift.endAt
         });
 
-        // Return populated assignment details
         const populatedAssignment = await Assignment.findById(assignment._id)
             .populate({
                 path: "staff",
@@ -125,7 +121,7 @@ const assignShift = async (req, res) => {
     }
 };
 
-// Staff views their own assignments
+// Staff views their own active assignments
 const getMyAssignments = async (req, res) => {
     try {
         const assignments = await Assignment.find({
@@ -195,8 +191,47 @@ const getAllAssignments = async (req, res) => {
     }
 };
 
+// Manager cancels an assignment
+const cancelAssignment = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const assignment = await Assignment.findById(id);
+
+        if (!assignment) {
+            return res.status(404).json({
+                success: false,
+                message: "Assignment not found."
+            });
+        }
+
+        if (assignment.status === "CANCELLED") {
+            return res.status(400).json({
+                success: false,
+                message: "Assignment is already cancelled."
+            });
+        }
+
+        assignment.status = "CANCELLED";
+        await assignment.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Assignment cancelled successfully.",
+            assignment
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
 module.exports = {
     assignShift,
     getMyAssignments,
-    getAllAssignments
+    getAllAssignments,
+    cancelAssignment
 };
